@@ -10,27 +10,28 @@ def make_finding(check, severity, resource, detail):
         "detail": detail,
     }
 
+def user_has_console_password(iam, name):
+    """True if the user can sign into the AWS console (has a login profile)."""
+    try:
+        iam.get_login_profile(UserName=name)
+        return True
+    except iam.exceptions.NoSuchEntityException:
+        return False
 
 def check_users_without_mfa(iam):
-    """Flag IAM users that have no MFA device."""
+    """Flag users who can log into the console but have no MFA."""
     findings = []
 
-    # A paginator handles accounts with many users (AWS returns results in pages)
     paginator = iam.get_paginator("list_users")
     for page in paginator.paginate():
         for user in page["Users"]:
             name = user["UserName"]
 
-            # TODO 1: Ask AWS for this user's MFA devices.
-            #   Hint: iam.list_mfa_devices(UserName=name)
-            #   It returns a dict like: {"MFADevices": [ ...devices... ]}
             response = iam.list_mfa_devices(UserName=name)
 
-            # TODO 2: If the "MFADevices" list is EMPTY, add a finding.
-            if not response["MFADevices"]:
-                findings.append(make_finding("user_without_mfa", "HIGH", name, "IAM user has no MFA device"))
-            #   Use make_finding("user_without_mfa", "HIGH", name,
-            #                    "IAM user has no MFA device")
-            #   and append it to findings.
+            if not response["MFADevices"] and user_has_console_password(iam, name):
+                findings.append(make_finding(
+                    "user_without_mfa", "HIGH", name,
+                    "User can log into the console but has no MFA device"))
 
     return findings
