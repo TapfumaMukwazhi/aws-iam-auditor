@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 
-# Secrets and local config — NEVER commit these
+# Secrets and local config - NEVER commit these
 .env
 *.pem
 credentials*
@@ -13,12 +13,9 @@ reports/
 
 # Mac junk
 .DS_Store
+
 # Editor settings
 .vscode/
-
-# Lambda build files
-function.zip
-out.json
 
 # Lambda build files
 function.zip
