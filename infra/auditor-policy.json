@@ -16,7 +16,7 @@
       "Sid": "PublishReport",
       "Effect": "Allow",
       "Action": "sns:Publish",
-      "Resource": "arn:aws:sns:us-east-2:393476286185:iam-audit-reports"
+      "Resource": "arn:aws:sns:REGION:ACCOUNT_ID:iam-audit-reports"
     },
     {
       "Sid": "AiExplanations",
