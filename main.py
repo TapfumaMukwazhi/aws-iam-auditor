@@ -1,7 +1,19 @@
 import boto3
-from auditor.checks import check_users_without_mfa, check_access_keys, check_root_account
+from auditor.checks import (
+    check_users_without_mfa,
+    check_access_keys,
+    check_root_account,
+    check_admin_policies,
+)
 
 PROFILE = "iam-auditor"   # which AWS login to use
+
+CHECKS = [
+    check_users_without_mfa,
+    check_access_keys,
+    check_root_account,
+    check_admin_policies,
+]
 
 
 def main():
@@ -9,7 +21,7 @@ def main():
     iam = session.client("iam")
 
     findings = []
-    for check in [check_users_without_mfa, check_access_keys, check_root_account]:
+    for check in CHECKS:
         findings.extend(check(iam))
 
     print(f"\nFound {len(findings)} issue(s):\n")

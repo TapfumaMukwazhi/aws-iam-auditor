@@ -90,3 +90,39 @@ def check_root_account(iam):
             "Root user has access keys - delete them and use roles instead"))
 
     return findings
+
+def _as_list(value):
+    """Policy fields can be a single string or a list; always return a list."""
+    return value if isinstance(value, list) else [value]
+
+
+def check_admin_policies(iam):
+    """Flag custom policies granting full admin, and admin attached directly to users."""
+    findings = []
+
+    for page in iam.get_paginator("list_policies").paginate(Scope="Local"):
+        for pol in page["Policies"]:
+            version = iam.get_policy_version(
+                PolicyArn=pol["Arn"], VersionId=pol["DefaultVersionId"])
+            doc = version["PolicyVersion"]["Document"]
+            for stmt in _as_list(doc.get("Statement", [])):
+                if stmt.get("Effect") != "Allow":
+                    continue
+                actions = _as_list(stmt.get("Action", []))
+                resources = _as_list(stmt.get("Resource", []))
+                if "*" in actions and "*" in resources:
+                    findings.append(make_finding(
+                        "wildcard_policy", "HIGH", pol["PolicyName"],
+                        'Policy allows "Action": "*" on "Resource": "*" (full admin)'))
+                    break
+
+    for page in iam.get_paginator("list_users").paginate():
+        for user in page["Users"]:
+            attached = iam.list_attached_user_policies(UserName=user["UserName"])["AttachedPolicies"]
+            for pol in attached:
+                if pol["PolicyName"] == "AdministratorAccess":
+                    findings.append(make_finding(
+                        "admin_attached_to_user", "MEDIUM", user["UserName"],
+                        "AdministratorAccess attached directly to a user - prefer roles and least privilege"))
+
+    return findings
