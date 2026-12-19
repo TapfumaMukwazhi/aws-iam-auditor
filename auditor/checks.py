@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 
 MAX_KEY_AGE_DAYS = 90
+MAX_INACTIVE_DAYS = 90
 
 
 def make_finding(check, severity, resource, detail):
@@ -125,4 +126,37 @@ def check_admin_policies(iam):
                         "admin_attached_to_user", "MEDIUM", user["UserName"],
                         "AdministratorAccess attached directly to a user - prefer roles and least privilege"))
 
+    return findings
+
+def check_password_policy(iam):
+    """Flag a missing or weak account password policy."""
+    try:
+        policy = iam.get_account_password_policy()["PasswordPolicy"]
+    except iam.exceptions.NoSuchEntityException:
+        return [make_finding(
+            "no_password_policy", "MEDIUM", "account",
+            "No IAM password policy is set (weak AWS defaults apply)")]
+
+    findings = []
+    length = policy.get("MinimumPasswordLength", 0)
+    if length < 14:
+        findings.append(make_finding(
+            "weak_password_policy", "LOW", "account",
+            f"Minimum password length is {length} (recommend 14+)"))
+    return findings
+
+
+def check_inactive_users(iam):
+    """Flag console users who haven't signed in for a long time."""
+    findings = []
+    now = datetime.now(timezone.utc)
+
+    for page in iam.get_paginator("list_users").paginate():
+        for user in page["Users"]:
+            last = user.get("PasswordLastUsed")
+            if last and (now - last).days > MAX_INACTIVE_DAYS:
+                days = (now - last).days
+                findings.append(make_finding(
+                    "inactive_console_user", "MEDIUM", user["UserName"],
+                    f"Console password not used in {days} days - disable if no longer needed"))
     return findings

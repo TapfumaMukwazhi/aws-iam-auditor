@@ -4,6 +4,8 @@ from auditor.checks import (
     check_access_keys,
     check_root_account,
     check_admin_policies,
+    check_password_policy,
+    check_inactive_users,
 )
 
 PROFILE = "iam-auditor"   # which AWS login to use
@@ -13,6 +15,8 @@ CHECKS = [
     check_access_keys,
     check_root_account,
     check_admin_policies,
+    check_password_policy,
+    check_inactive_users,
 ]
 
 
