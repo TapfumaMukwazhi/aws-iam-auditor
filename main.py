@@ -1,36 +1,28 @@
+"""Run the IAM auditor from your laptop."""
+import argparse
+import sys
+
 import boto3
-from auditor.checks import (
-    check_users_without_mfa,
-    check_access_keys,
-    check_root_account,
-    check_admin_policies,
-    check_password_policy,
-    check_inactive_users,
-)
 
-PROFILE = "iam-auditor"   # which AWS login to use
-
-CHECKS = [
-    check_users_without_mfa,
-    check_access_keys,
-    check_root_account,
-    check_admin_policies,
-    check_password_policy,
-    check_inactive_users,
-]
+from auditor.report import format_text, save_reports, summarize
+from auditor.runner import run_audit
 
 
 def main():
-    session = boto3.Session(profile_name=PROFILE)
+    parser = argparse.ArgumentParser(description="AWS IAM security auditor")
+    parser.add_argument("--profile", default="iam-auditor", help="AWS CLI profile to use")
+    args = parser.parse_args()
+
+    session = boto3.Session(profile_name=args.profile)
     iam = session.client("iam")
 
-    findings = []
-    for check in CHECKS:
-        findings.extend(check(iam))
+    findings = run_audit(iam)
 
-    print(f"\nFound {len(findings)} issue(s):\n")
-    for f in findings:
-        print(f"[{f['severity']}] {f['check']} -> {f['resource']}: {f['detail']}")
+    print(format_text(findings))
+    print("\nReports saved:", ", ".join(save_reports(findings)))
+
+    # Exit code 1 when HIGH findings exist, so CI pipelines can fail on them later
+    sys.exit(1 if summarize(findings)["HIGH"] else 0)
 
 
 if __name__ == "__main__":

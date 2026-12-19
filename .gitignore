@@ -13,3 +13,5 @@ reports/
 
 # Mac junk
 .DS_Store
+# Editor settings
+.vscode/
