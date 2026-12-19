@@ -1,14 +1,16 @@
 import boto3
-from auditor.checks import check_users_without_mfa
+from auditor.checks import check_users_without_mfa, check_access_keys
 
-PROFILE = "iam-auditor"   # which AWS login to use (from `aws login`)
+PROFILE = "iam-auditor"   # which AWS login to use
 
 
 def main():
     session = boto3.Session(profile_name=PROFILE)
     iam = session.client("iam")
 
-    findings = check_users_without_mfa(iam)
+    findings = []
+    for check in [check_users_without_mfa, check_access_keys]:
+        findings.extend(check(iam))
 
     print(f"\nFound {len(findings)} issue(s):\n")
     for f in findings:
