@@ -72,5 +72,21 @@ def check_access_keys(iam):
                     findings.append(make_finding(
                         "unused_access_key", "MEDIUM", f"{name} / {mask_key(key_id)}",
                         "Access key has never been used - delete it if not needed"))
+    return findings
+
+def check_root_account(iam):
+    """Flag a root user without MFA or with access keys."""
+    findings = []
+    summary = iam.get_account_summary()["SummaryMap"]
+
+    if summary.get("AccountMFAEnabled", 0) == 0:
+        findings.append(make_finding(
+            "root_without_mfa", "HIGH", "root",
+            "Root user has no MFA enabled"))
+
+    if summary.get("AccountAccessKeysPresent", 0) == 1:
+        findings.append(make_finding(
+            "root_access_keys", "HIGH", "root",
+            "Root user has access keys - delete them and use roles instead"))
 
     return findings
