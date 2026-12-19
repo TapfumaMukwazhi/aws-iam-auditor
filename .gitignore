@@ -1,0 +1,15 @@
+# Python virtual environment and cache
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and local config — NEVER commit these
+.env
+*.pem
+credentials*
+
+# Generated reports (may contain account details)
+reports/
+
+# Mac junk
+.DS_Store
