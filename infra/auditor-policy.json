@@ -1,0 +1,28 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyIamAudit",
+      "Effect": "Allow",
+      "Action": [
+        "iam:ListUsers", "iam:ListMFADevices", "iam:GetLoginProfile",
+        "iam:ListAccessKeys", "iam:GetAccessKeyLastUsed", "iam:GetAccountSummary",
+        "iam:ListPolicies", "iam:GetPolicyVersion", "iam:ListAttachedUserPolicies",
+        "iam:GetAccountPasswordPolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PublishReport",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-2:393476286185:iam-audit-reports"
+    },
+    {
+      "Sid": "AiExplanations",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "*"
+    }
+  ]
+}

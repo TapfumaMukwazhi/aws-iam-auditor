@@ -15,3 +15,11 @@ reports/
 .DS_Store
 # Editor settings
 .vscode/
+
+# Lambda build files
+function.zip
+out.json
+
+# Lambda build files
+function.zip
+out.json
